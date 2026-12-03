@@ -21,15 +21,28 @@ class Game(arcade.Window):
     super().__init__(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
 
     self.background_color = arcade.csscolor.CORNFLOWER_BLUE
-
     self.spriteList = arcade.SpriteList()
+    self.world_camera = arcade.Camera2D()
+
+    self.track = arcade.Sprite(
+      "sprites/track.png",
+      scale=4,
+    )
     
     self.car = arcade.Sprite(
       "sprites/Car.png",
       scale=0.25,
     )
+
+    self.track.center_x = 0
+    self.track.center_y = 0
+
+    self.spriteList.append(self.track)
+
     self.car.center_x = WINDOW_WIDTH // 2
     self.car.center_y = WINDOW_HEIGHT // 2
+
+    self.world_camera.position = (self.car.center_x, self.car.center_y)
 
     self.car.speed = 0
     self.car.vel_x = 0
@@ -46,6 +59,7 @@ class Game(arcade.Window):
 
   def on_draw(self):
     self.clear()
+    self.world_camera.use()
     self.spriteList.draw()
 
 
@@ -75,7 +89,7 @@ class Game(arcade.Window):
       self.space_pressed = False
 
 
-  def on_update(self, delta_time):
+  def on_update(self, delta_time):    
     angle_rad = math.radians(self.car.angle)
 
     if self.up_pressed and not self.down_pressed and self.car.speed <= MAX_SPEED:
@@ -116,6 +130,12 @@ class Game(arcade.Window):
 
     self.car.center_x += self.car.vel_x * delta_time
     self.car.center_y += self.car.vel_y * delta_time
+
+    self.world_camera.position = arcade.math.lerp_2d(
+      self.world_camera.position,
+      (self.car.center_x, self.car.center_y),
+      0.15,
+    )
 
     
 def main():

@@ -16,6 +16,10 @@ NORMAL_GRIP = 10
 DRIFT_GRIP = 2.2
 DRIFT_DRAG = 0.985
 
+CHECKPOINTS = [
+  ((620, 850), (620, 1000))
+]
+
 class Game(arcade.Window):
 
   def __init__(self):
@@ -60,11 +64,46 @@ class Game(arcade.Window):
     self.down_pressed = False
     self.space_pressed = False
 
+    self.show_gates = True
+    self.next_gate = 0
+    self.checkpoint_sprites = self.draw_checkpoints(CHECKPOINTS)
+    
+    self.lap_count = 0
+
+
+  def draw_checkpoints(self, checkpoints):
+    gate_list = arcade.SpriteList()
+
+    for gate_num, checkpoint in enumerate(checkpoints):
+      c1 = checkpoint[0]
+      c2 = checkpoint[1]
+      height = math.hypot(c1[0] - c2[0], c1[1] - c2[1])
+      width = 20
+
+      gate = arcade.SpriteSolidColor(
+        width = width,
+        height = height,
+        color = (0, 128, 0, 180)
+      )
+
+      gate.center_x = (c1[0] + c2[0]) / 2
+      gate.center_y = (c1[1] + c2[1]) / 2
+
+      gate.angle = math.degrees(math.atan2((c1[0] - c2[0]), (c1[1]) - c2[1]))
+      gate_list.append(gate)
+
+    return gate_list
+
 
   def on_draw(self):
     self.clear()
     self.world_camera.use()
     self.spriteList.draw()
+
+    if self.show_gates:
+      for i, gate in enumerate(self.checkpoint_sprites):
+        gate.color = (0, 180, 0) if i == self.next_gate else (255, 122, 0)
+      self.checkpoint_sprites.draw()
 
 
   def on_key_press(self, symbol, modifiers):

@@ -1,4 +1,5 @@
 import arcade, math
+from PIL import Image
 
 WINDOW_WIDTH = 1280
 WINDOW_HEIGHT = 720
@@ -28,6 +29,8 @@ class Game(arcade.Window):
       "sprites/track.png",
       scale=4,
     )
+
+    self.track_mask = Image.open("sprites/track.png").convert("RGBA")
     
     self.car = arcade.Sprite(
       "sprites/Car.png",
@@ -90,7 +93,22 @@ class Game(arcade.Window):
       self.space_pressed = False
 
 
-  def on_update(self, delta_time):    
+  def on_update(self, delta_time):
+    track_scale_x, track_scale_y = self.track.scale
+    half_w = (self.track_mask.width * track_scale_x) / 2
+    half_h = (self.track_mask.height * track_scale_y) / 2
+
+    px = int((self.car.center_x - (self.track.center_x - half_w)) / track_scale_x)
+    py = int(self.track_mask.height - 1 - (self.car.center_y - (self.track.center_y - half_h)) / track_scale_y)
+    
+    on_track = False
+    
+    if 0 <= px < self.track_mask.width and 0 <= py < self.track_mask.height:
+      _, _, _, alpha = self.track_mask.getpixel((px, py))
+      on_track = alpha > 0
+
+    # print(True) if on_track else print(False)
+    
     angle_rad = math.radians(self.car.angle)
 
     if self.up_pressed and not self.down_pressed and self.car.speed <= MAX_SPEED:

@@ -34,8 +34,8 @@ class Game(arcade.Window):
       scale=0.25,
     )
 
-    self.track.center_x = 0
-    self.track.center_y = 0
+    self.track.center_x = 670
+    self.track.center_y = 920
 
     self.spriteList.append(self.track)
 
@@ -44,6 +44,7 @@ class Game(arcade.Window):
 
     self.world_camera.position = (self.car.center_x, self.car.center_y)
 
+    self.car.angle = 90
     self.car.speed = 0
     self.car.vel_x = 0
     self.car.vel_y = 0
